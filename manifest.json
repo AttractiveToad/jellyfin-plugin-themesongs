@@ -6,7 +6,7 @@
     "category": "General",
     "overview": "Automatically downloads theme songs for your media",
     "description": "Download theme songs for movies and shows automatically. This plugin integrates with your Jellyfin media library to fetch and organize theme songs for your favorite content.",
-    "imageUrl": "https://raw.githubusercontent.com/attractivetoad/jellyfin-plugin-themesongs/master/themesongs.png",
+    "imageUrl": "https://raw.githubusercontent.com/AttractiveToad/jellyfin-plugin-themesongs/main/themesongs.png",
     "versions": [
       {
         "version": "1.0.0.0",

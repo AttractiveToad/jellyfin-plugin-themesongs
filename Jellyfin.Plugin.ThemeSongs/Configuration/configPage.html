@@ -14,28 +14,38 @@
 
             <div class="section">
                 <p>Download missing theme songs for all movies and TV series in your library.</p>
+                <p>Theme songs are saved as <code>theme.m4a</code> (or <code>theme.mp3</code>/<code>theme.opus</code>)
+                    next to the corresponding media file. Items that already have a theme song are skipped.
+                    A scheduled task also runs automatically every 12 hours.</p>
 
                 <div class="buttonContainer">
-                    <button id="startTaskButton" is="emby-button" type="button" class="raised button-submit block emby-button" onclick=download()>
+                    <button id="startTaskButton" is="emby-button" type="button" class="raised button-submit block emby-button" onclick="downloadThemes()">
                         <span>Start Download</span>
                     </button>
                 </div>
             </div>
         </div>
-
-
     </div>
     <script type="text/javascript">
-        function download() {
+        function downloadThemes() {
+            var button = document.getElementById('startTaskButton');
+            button.disabled = true;
+
             var request = {
                 url: ApiClient.getUrl('/ThemeSongs/DownloadThemeSongs'),
                 type: 'POST'
             };
 
-            ApiClient.fetch(request).then(function () {
-                Dashboard.alert("Downloading Theme Songs");
+            ApiClient.fetch(request).then(function (response) {
+                if (response.status === 409) {
+                    Dashboard.alert({ message: 'A theme songs download is already running.' });
+                } else {
+                    Dashboard.alert({ message: 'Theme songs download started. Check the server log for progress.' });
+                }
             }).catch(function () {
-                Dashboard.alert({message: "Error downloading Theme Songs"});
+                Dashboard.alert({ message: 'Error starting the theme songs download.' });
+            }).finally(function () {
+                button.disabled = false;
             });
         }
     </script>

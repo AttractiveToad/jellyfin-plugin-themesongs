@@ -2,10 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Jellyfin.Data.Enums;
 using Jellyfin.Plugin.ThemeSongs.Services;
-using MediaBrowser.Controller.Entities;
-using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -16,23 +13,20 @@ namespace Jellyfin.Plugin.ThemeSongs.Tasks
     /// </summary>
     public class DownloadThemeSongsTask : IScheduledTask
     {
-        private readonly ILibraryManager _libraryManager;
-        private readonly ThemeDownloader _themeDownloader;
+        private readonly ThemeScanService _scanService;
         private readonly ILogger<DownloadThemeSongsTask> _logger;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="DownloadThemeSongsTask"/> class.
         /// </summary>
-        /// <param name="libraryManager">The library manager instance.</param>
-        /// <param name="themeDownloader">The theme downloader service.</param>
+        /// <param name="scanService">The theme scan service.</param>
         /// <param name="logger">The logger instance.</param>
-        public DownloadThemeSongsTask(
-            ILibraryManager libraryManager,
-            ThemeDownloader themeDownloader,
-            ILogger<DownloadThemeSongsTask> logger)
+        /// <exception cref="ArgumentNullException">Thrown when a dependency is null.</exception>
+        public DownloadThemeSongsTask(ThemeScanService scanService, ILogger<DownloadThemeSongsTask> logger)
         {
-            _libraryManager = libraryManager;
-            _themeDownloader = themeDownloader;
+            ArgumentNullException.ThrowIfNull(scanService);
+            ArgumentNullException.ThrowIfNull(logger);
+            _scanService = scanService;
             _logger = logger;
         }
 
@@ -49,7 +43,7 @@ namespace Jellyfin.Plugin.ThemeSongs.Tasks
         /// <summary>
         /// Gets the task description.
         /// </summary>
-        public string Description => "Downloads missing theme songs for movies and shows.";
+        public string Description => "Downloads missing theme songs for movies and shows from YouTube.";
 
         /// <summary>
         /// Gets the task category.
@@ -65,26 +59,7 @@ namespace Jellyfin.Plugin.ThemeSongs.Tasks
         public async Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
         {
             _logger.LogInformation("Theme Songs task started.");
-            var items = _libraryManager.GetItemList(new InternalItemsQuery
-            {
-                IncludeItemTypes = new[] { BaseItemKind.Movie, BaseItemKind.Series }
-            });
-
-            var total = items.Count;
-            var current = 0;
-
-            foreach (var item in items)
-            {
-                if (cancellationToken.IsCancellationRequested)
-                {
-                    break;
-                }
-
-                await _themeDownloader.DownloadThemeIfMissing(item).ConfigureAwait(false);
-                current++;
-                progress.Report((double)current / total * 100);
-            }
-
+            await _scanService.RunAsync(progress, cancellationToken).ConfigureAwait(false);
             _logger.LogInformation("Theme Songs task finished.");
         }
 

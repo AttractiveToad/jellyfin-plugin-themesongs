@@ -19,7 +19,11 @@ namespace Jellyfin.Plugin.ThemeSongs
         /// <param name="applicationHost">The server application host instance.</param>
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
+            _ = applicationHost;
+
+            serviceCollection.AddScoped<YouTubeSearchService>();
             serviceCollection.AddScoped<ThemeDownloader>();
+            serviceCollection.AddScoped<ThemeScanService>();
             serviceCollection.AddScoped<IScheduledTask, DownloadThemeSongsTask>();
         }
     }

@@ -1,7 +1,7 @@
 ---
 name: "Theme Songs"
 guid: "ddb5eacb-4557-4882-a9b6-d6a91f8d1ebd"
-version: "1.0.0.0"
+version: "1.1.0.0"
 targetAbi: "10.10.0.0"
 framework: "net8.0"
 overview: "Automatically downloads theme songs for your media"
@@ -14,6 +14,6 @@ owner: "attractivetoad"
 artifacts:
 - "Jellyfin.Plugin.ThemeSongs.dll"
 changelog: >
-  Initial release of Theme Songs plugin.
-  Features include automatic theme song detection and download,
-  integration with media libraries, and seamless playback.
+  Reliable release: fixed YouTube downloads (updated YoutubeExplode),
+  replaced fragile search with the Innertube API, secured the download
+  endpoint, and made the library scan more robust.
